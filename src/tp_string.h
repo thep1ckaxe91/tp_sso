@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <stdexcept>
 
@@ -7,47 +8,48 @@ namespace tp {
 
 class string {
 public:
-    string() : m_size(0), m_capacity(15), m_data(new char[16]) {
-        m_data[0] = '\0';
-    }
+  string();
+  string(const char *c_str);
+  string(const string &other);
+  string &operator=(const string &other);
+  ~string();
 
-    string(const char* str) {
-        m_size = std::strlen(str);
-        m_capacity = m_size;
-        m_data = new char[m_capacity + 1];
-        std::memcpy(m_data, str, m_size + 1);
-    }
-
-    string(const string& other) {
-        m_size = other.m_size;
-        m_capacity = other.m_capacity;
-        m_data = new char[m_capacity + 1];
-        std::memcpy(m_data, other.m_data, m_size + 1);
-    }
-
-    string& operator=(const string& other) {
-        if (this != &other) {
-            delete[] m_data;
-            m_size = other.m_size;
-            m_capacity = other.m_capacity;
-            m_data = new char[m_capacity + 1];
-            std::memcpy(m_data, other.m_data, m_size + 1);
-        }
-        return *this;
-    }
-
-    ~string() {
-        delete[] m_data;
-    }
-
-    const char* c_str() const { return m_data; }
-    size_t size() const { return m_size; }
-    size_t capacity() const { return m_capacity; }
+  const char *c_str() const;
+  size_t size() const;
+  size_t capacity() const;
+  char *data();
+  const char *data() const;
 
 private:
-    size_t m_size;
-    size_t m_capacity;
-    char* m_data;
+  struct str_impl {
+    char *m_data;
+    std::size_t m_capacity;
+    std::size_t m_size;
+
+    str_impl();
+    str_impl(const char *c_str);
+    str_impl(const str_impl &other);
+    str_impl &operator=(const str_impl &other);
+    char *data();
+    const char *data() const;
+    ~str_impl();
+  };
+  struct sso_impl {
+    char m_data[23];
+    uint8_t m_size;
+
+    sso_impl();
+    sso_impl(const char *c_str);
+    sso_impl(const sso_impl &other);
+    sso_impl &operator=(const sso_impl &other);
+    char *data();
+    const char *data() const;
+  };
+
+  union {
+    str_impl str;
+    sso_impl sso;
+  };
 };
 
 } // namespace tp
